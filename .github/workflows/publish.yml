@@ -34,3 +34,17 @@ jobs:
           env: DOCKER_CONFIG=/kaniko/.docker
           secret-volume: docker-backstage-zot-pull-secret:/kaniko/.docker
           active-deadline-seconds: "120"
+
+      - name: Fetch GitHub dispatch token
+        uses: mattjmorrison-homelab/actions-openbao@dc591bde3eb71f6c6523c700060facbf6e06b362 # main
+        with:
+          role: docker-backstage-dispatch
+          kv-path: homelab/docker-backstage/github-dispatch-token
+          output-name: GITHUB_DISPATCH_TOKEN
+
+      - name: Trigger app-backstage rebuild
+        uses: mattjmorrison-homelab/actions-workflow-dispatch@82e99382b6544893cfc25f358191f2ea5a0029b4 # main
+        with:
+          repo: mattjmorrison-homelab/app-backstage
+          workflow: rebuild.yml
+          token: ${{ env.GITHUB_DISPATCH_TOKEN }}
